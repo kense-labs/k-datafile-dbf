@@ -1,0 +1,8 @@
+{
+  "scope": "dBASE (.dbf) 历史表格文件头与记录区校验器，检查版本字节、小端记录数、头长/行长一致性并统计未删除记录数。",
+  "domain": "版本字节、行长与截断记录缓冲共 16 组 DBF 表格解析验证。",
+  "mutant": [
+    "    if buf.len < hdr_len + rec_count * rec_len {",
+    "    if buf.len < hdr_len {"
+  ]
+}
