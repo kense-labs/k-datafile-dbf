@@ -1,7 +1,7 @@
 namespace datafile_dbf;
 
 import std;
-import .internal.core;
+import .internal.datafile_dbf_core;
 
 struct DbfSummary {
     ok:             bool = false,
@@ -24,12 +24,12 @@ fn read_records(buf: const u8[:]) -> DbfSummary {
     if buf.len < 8 {
         return DbfSummary { ok: false, rc: 1, last_offset: buf.len, .. };
     }
-    if !core::valid_dbf_ver(buf[0] as i64) {
+    if !datafile_dbf_core::valid_dbf_ver(buf[0] as i64) {
         return DbfSummary { ok: false, rc: 2, last_offset: 0, .. };
     }
-    let rec_count = core::le_u16(buf, 1);
-    let hdr_len = core::le_u16(buf, 3);
-    let rec_len = core::le_u16(buf, 5);
+    let rec_count = datafile_dbf_core::le_u16(buf, 1);
+    let hdr_len = datafile_dbf_core::le_u16(buf, 3);
+    let rec_len = datafile_dbf_core::le_u16(buf, 5);
     if hdr_len < 8 || rec_len < 2 {
         return DbfSummary { ok: false, rc: 3, last_offset: 7, .. };
     }

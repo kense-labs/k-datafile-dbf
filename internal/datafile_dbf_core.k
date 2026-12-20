@@ -1,4 +1,4 @@
-namespace core;
+namespace datafile_dbf_core;
 
 import std;
 
