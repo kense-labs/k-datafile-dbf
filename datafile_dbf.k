@@ -11,7 +11,7 @@ struct DbfSummary {
     last_offset:    i64  = 0,
 }
 
-fn dbf_diagnostic(rc: i64) -> const u8[:] {
+inline fn dbf_diagnostic(rc: i64) -> const u8[:] {
     if rc == 0 { return "ok"; }
     if rc == 1 { return "truncated_dbf_header"; }
     if rc == 2 { return "unsupported_dbf_version"; }
@@ -19,7 +19,7 @@ fn dbf_diagnostic(rc: i64) -> const u8[:] {
     return "truncated_dbf_records";
 }
 
-fn read_records(buf: const u8[:]) -> DbfSummary {
+inline fn read_records(buf: const u8[:]) -> DbfSummary {
     // Compact DBF header: [0]=ver, [1..3]=rec_count LE, [3..5]=hdr_len LE (>=8), [5..7]=rec_len LE (>=2)
     if buf.len < 8 {
         return DbfSummary { ok: false, rc: 1, last_offset: buf.len, .. };
@@ -39,7 +39,8 @@ fn read_records(buf: const u8[:]) -> DbfSummary {
     }
     var active: i64 = 0;
     for i in 0..rec_count {
-        let flag = buf[hdr_len + i * rec_len];
+        let off = hdr_len + i * rec_len;
+        let flag: u8 = if off >= 0 && off < buf.len { buf[off] } else { 0 };
         if flag == 32 { active += 1; } // 0x20 active, 0x2A deleted
     }
     return DbfSummary { ok: true, rc: 0, record_count: rec_count, active_records: active, last_offset: hdr_len + rec_count * rec_len };
